@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>業務工具箱</title><meta property="og:title" content="業務工具箱"><meta property="og:description" content="聖誕快樂，新年如意"><meta property="og:image" content="https://istevenyu-debug.github.io/baofei/app/share-xmas.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8f1730"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="業務工具箱"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shell.css"><script src="install.js"></script></head>
+<body class="boot fest">
+<div id="sp" role="status" hidden><p id="spt">正在打開…</p><button class="go" id="spb" hidden>重新整理</button></div>
+<div id="login" hidden><div class="scene" role="img" aria-label="雪夜小鎮，亮著燈的房子、聖誕樹與新年煙火"><div class="snow" aria-hidden="true"><i style="left:6%;animation-delay:-2s;animation-duration:13s"></i><i style="left:18%;animation-delay:-9s;animation-duration:15s"></i><i style="left:31%;animation-delay:-5s;animation-duration:12s"></i><i style="left:44%;animation-delay:-11s;animation-duration:16s"></i><i style="left:57%;animation-delay:-1s;animation-duration:14s"></i><i style="left:69%;animation-delay:-7s;animation-duration:12s"></i><i style="left:82%;animation-delay:-4s;animation-duration:15s"></i><i style="left:93%;animation-delay:-10s;animation-duration:13s"></i></div></div><div class="bulbs" aria-hidden="true"></div><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <form id="lf" novalidate><p class="s wish">聖誕快樂，新年如意</p><h1 class="sname">業務工具箱</h1><p id="lmsg" role="alert"></p>
+ <label for="la">帳號</label><input id="la" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+ <label for="lp">密碼</label><input id="lp" name="password" type="password" maxlength="32" autocomplete="current-password">
+ <button class="go" id="lb">登入</button><button type="button" id="lx" hidden></button><button type="button" id="li" class="plain">安裝到這台裝置</button>
+ <p class="s">第一次使用，請打開管理員給您的專屬連結。</p><p class="s">個人業務輔助工具，並非保險公司官方系統。<br><a href="../office/">管理員登入</a></p></form></div>
+<div id="app" hidden>
+ <nav id="rail" aria-label="工具"></nav>
+ <header id="bar"><button id="bh" aria-label="回首頁"></button><b id="bt"></b><i class="lg"></i><button id="bp">客戶模式</button></header>
+ <header id="cbar"><i class="lg"></i><span id="cn"></span><button id="cx">結束客戶模式</button></header>
+ <main id="home"></main><div id="frames"></div></div>
+<div id="lock" hidden><form id="kf" novalidate><h2>已鎖定</h2><p id="kn"></p><label for="kp">輸入您的密碼繼續</label><input id="kp" type="password" maxlength="32" autocomplete="current-password"><p class="err" id="ke" role="alert"></p><button class="go">繼續</button><button type="button" class="plain" id="ko">改用其他帳號</button></form></div>
+<div id="hi" hidden><form id="hf" novalidate></form></div>
+<div id="other" hidden><div><h2>已在另一個視窗打開</h2><p>為了避免資料互相覆蓋，一次只能在一個視窗使用。</p><button class="go" id="ob">改在這裡使用</button></div></div>
+<div id="pv" hidden><div id="pvb"><b id="pvt"></b><button class="go" id="pvp">列印或存成 PDF</button><button id="pvx">關閉</button></div><div id="pvc"></div></div>
+<dialog id="dg"><form method="dialog" id="df"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="firebase-auth.js"></script><script src="db.js"></script><script src="shell.js"></script></body></html>
