@@ -9,7 +9,7 @@
   // ---------- 格式 ----------
   const km = m => (m / 1000).toFixed(2);
   const clock = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`; };
-  const pace = (d, ms) => d < 50 ? '–' : clock(ms / d * 1000);
+  const speed = x => { const v = Core.speed(x); return v === null ? '–' : v.toFixed(1); };
   const day = t => new Date(t).toLocaleString('zh-TW', { month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
   const stepLabel = x => x.sensor ? '步數' : '步數（距離推算）';
 
@@ -64,7 +64,7 @@
     $('time').textContent = clock(ms);
     $('steps').textContent = Core.steps(w).toLocaleString();
     $('steplabel').textContent = stepLabel(w);
-    $('pace').textContent = pace(w.dist, ms);
+    $('pace').textContent = speed(w);
     $('kcal').textContent = Math.round(Core.kcal(w));
     $('l-sub').textContent = `公里　${clock(ms)}　${Core.steps(w).toLocaleString()} 步`;
     if (now - w.saved > 5000) save();
@@ -82,7 +82,7 @@
     shown = x; show('detail'); status('');
     $('d-title').textContent = day(x.start); $('d-km').textContent = km(x.dist); $('d-time').textContent = clock(x.active);
     $('d-steplabel').textContent = stepLabel(x); $('d-steps').textContent = Core.steps(x).toLocaleString();
-    $('d-pace').textContent = pace(x.dist, x.active); $('d-kcal').textContent = Math.round(Core.kcal(x));
+    $('d-pace').textContent = speed(x); $('d-moving').textContent = `其中走路 ${clock(Core.moving(x))}，平均時速只算走路的時間。`; $('d-kcal').textContent = Math.round(Core.kcal(x));
     $('d-gap').hidden = !x.pts.some(p => p[3] === 2);
     $('d-splits').hidden = !x.splits.length;
     $('d-splits').innerHTML = '<tr><th>分段</th><th>用時</th></tr>' + x.splits.map((t, i) => `<tr><td>第 ${i + 1} 公里</td><td>${clock(t - (x.splits[i - 1] || 0))}</td></tr>`).join('');
@@ -119,7 +119,7 @@
     if (r === 'weak') status(c.accuracy > 500 ? '只拿到大概位置，請在定位權限開啟「精確位置」' : `定位訊號弱（誤差約 ${Math.round(c.accuracy)} 公尺），暫不計入`, true);
     else if (r === 'jump') status('移動太快，這段不算步行', true);
     else if (awakeFail) status('記錄中，但無法保持螢幕亮著。請把「自動鎖定」調長並關閉低耗電模式', true);
-    else status(w.pts.length < 2 ? '已定位，可以開始走了' : '記錄中');
+    else status(w.pts.length < 2 ? '已定位，可以開始走了' : now - w.pts[w.pts.length - 1][2] > 20000 ? '停下中，不影響平均時速' : '記錄中');
     tick();
   }
   function onFixError(e) {
@@ -186,6 +186,10 @@
     if (!(h >= 100 && h <= 220 && k >= 25 && k <= 200)) return status('請輸入 100–220 公分、25–200 公斤', true);
     me = { height: h, weight: k }; store('me', me); home();
   };
+
+  // 小版面：只留里程和時間，地圖變大
+  function mini(on) { $('v-live').classList.toggle('mini', on); $('shrink').textContent = on ? '展開' : '縮小版面'; $('shrink').setAttribute('aria-expanded', !on); }
+  $('shrink').onclick = () => mini(!$('v-live').classList.contains('mini'));
 
   // 口袋模式：全黑畫面擋住誤觸，長按解鎖
   let hold;

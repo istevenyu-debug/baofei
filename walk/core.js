@@ -21,6 +21,18 @@ const Core = (() => {
   const steps = w => w.sensor ? w.sensed + w.gapSteps : Math.round(w.dist / stride(w.height));
   const kcal = w => w.dist / 1000 * w.weight * 0.73;
 
+  // 真正在走的時間：停下來的時間不算（移動慢於 0.5 公尺/秒的部分視為停留）
+  function moving(w) {
+    let ms = 0;
+    for (let i = 1; i < w.pts.length; i++) {
+      const a = w.pts[i - 1], b = w.pts[i];
+      if (b[3] !== 1) ms += Math.min(b[2] - a[2], dist(a, b) / 0.5 * 1000);
+    }
+    return ms;
+  }
+  // 平均時速（公里/小時），只看走路的時間，所以停下來時數字不會變
+  const speed = w => { const ms = moving(w); return w.dist < 50 || !ms ? null : w.dist / ms * 3600; };
+
   // 回傳 'weak' | 'still' | 'jump' | 'ok'
   function addFix(w, lat, lng, acc, now) {
     if (!(acc <= MAX_ACC)) return 'weak';
@@ -71,6 +83,6 @@ const Core = (() => {
     }
     return `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="walk" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(name)}</name>${out}${open ? '</trkseg>' : ''}</trk></gpx>`;
   }
-  return { dist, stride, newWalk, elapsed, steps, kcal, addFix, stepper, gpx };
+  return { dist, stride, newWalk, elapsed, steps, kcal, moving, speed, addFix, stepper, gpx };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

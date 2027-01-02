@@ -44,6 +44,7 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(360px,calc(100% - 40px
 dialog::backdrop{background:#0009}dialog button{width:100%;margin-top:10px}
 #lock{position:fixed;inset:0;z-index:9;background:#000;color:#9aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center}
 #lock b{font-size:54px;color:#dde;font-variant-numeric:tabular-nums;line-height:1}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.mini dl,.mini .row:not(:last-child),.mini #pocket{display:none}.mini .row{margin:0}.mini .big b{font-size:30px}.mini .big .time{font-size:20px;margin-left:8px}.mini button{min-height:44px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -61,9 +62,9 @@ dialog::backdrop{background:#0009}dialog button{width:100%;margin-top:10px}
 
   <section id="v-live" hidden>
     <div class="big"><b id="km">0.00</b><span>公里</span><span class="time" id="time">0:00</span></div>
-    <dl><div><dt id="steplabel">步數</dt><dd id="steps">0</dd></div><div><dt>每公里</dt><dd id="pace">–</dd></div><div><dt>約消耗大卡</dt><dd id="kcal">0</dd></div></dl>
+    <dl><div><dt id="steplabel">步數</dt><dd id="steps">0</dd></div><div><dt>平均時速 km/h</dt><dd id="pace">–</dd></div><div><dt>約消耗大卡</dt><dd id="kcal">0</dd></div></dl>
     <div class="row"><button id="pause">暫停</button><button class="go" id="end">結束</button></div>
-    <div class="row"><button id="pocket">放口袋（鎖住觸控）</button></div>
+    <div class="row"><button id="pocket">放口袋</button><button id="shrink" aria-expanded="true">縮小版面</button></div>
   </section>
 
   <section id="v-back" hidden>
@@ -75,7 +76,8 @@ dialog::backdrop{background:#0009}dialog button{width:100%;margin-top:10px}
   <section id="v-detail" hidden>
     <h2 id="d-title"></h2>
     <div class="big" style="margin-top:10px"><b id="d-km"></b><span>公里</span><span class="time" id="d-time"></span></div>
-    <dl><div><dt id="d-steplabel"></dt><dd id="d-steps"></dd></div><div><dt>每公里</dt><dd id="d-pace"></dd></div><div><dt>約消耗大卡</dt><dd id="d-kcal"></dd></div></dl>
+    <dl><div><dt id="d-steplabel"></dt><dd id="d-steps"></dd></div><div><dt>平均時速 km/h</dt><dd id="d-pace"></dd></div><div><dt>約消耗大卡</dt><dd id="d-kcal"></dd></div></dl>
+    <p class="soft" id="d-moving"></p>
     <p class="soft" id="d-gap" hidden>虛線是記錄中斷的路段，以直線距離補上，實際里程可能更長。</p>
     <table id="d-splits" hidden></table>
     <div class="row"><button id="share">匯出 GPX</button><button id="del">刪除</button></div>
@@ -95,7 +97,7 @@ dialog::backdrop{background:#0009}dialog button{width:100%;margin-top:10px}
 <dialog id="dlg"><h2 id="q"></h2><p id="qs"></p><button class="go" id="yes"></button><button id="no"></button><button class="text" id="alt" style="text-align:center"></button></dialog>
 
 <script src="leaflet/leaflet.js"></script>
-<script src="core.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
