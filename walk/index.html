@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>散步記錄</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1b22);--ink:light-dark(#13242e,#eef4f5);--soft:light-dark(#50636d,#a3b5bd);--line:light-dark(#dde4e4,#2a3b44);--land:light-dark(#f1f0e6,#15242c);--route:light-dark(#d6127e,#ff5cab);--onroute:light-dark(#fff,#2b0418)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden}
+#map{flex:1;min-height:180px;background:var(--land);z-index:0}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{font-size:11px}
+@media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+#status{position:fixed;z-index:2;top:calc(12px + env(safe-area-inset-top));left:60px;right:16px;text-align:right;pointer-events:none}
+#status span{display:inline-block;text-align:left;background:var(--bg);color:var(--ink);padding:7px 12px;border-radius:10px;font-size:14px;box-shadow:0 1px 6px #0003}
+#status.warn span{background:#ffd84d;color:#2a2200}
+#panel{max-height:68%;overflow-y:auto;padding:16px max(20px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#panel>section{max-width:640px;margin:auto}
+h1,h2{margin:0;font-size:22px;line-height:1.25}
+p{margin:6px 0 14px}.soft{color:var(--soft);font-size:14px}
+.big{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.big b{font-size:60px;line-height:1;font-weight:700;letter-spacing:-.02em}
+.big span{font-size:18px}.big .time{margin-left:auto;font-size:28px;font-weight:600}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0;border-block:1px solid var(--line)}
+dl div{padding:10px 0}dl div+div{padding-left:12px;border-left:1px solid var(--line)}
+dt{font-size:13px;color:var(--soft)}dd{margin:0;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;margin-top:12px}.row>*{flex:1}
+button{font:inherit;font-weight:600;min-height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:inherit;touch-action:manipulation}
+button.go{background:var(--route);border-color:var(--route);color:var(--onroute)}
+button.start{width:100%;min-height:64px;font-size:20px}
+button.text{border:0;min-height:44px;padding:0;color:var(--soft);text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;font-weight:400}
+li b{font-variant-numeric:tabular-nums}
+label{display:block;font-size:14px;color:var(--soft)}
+input{width:100%;min-height:48px;font:inherit;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:7px 0;border-top:1px solid var(--line);font-weight:400}td:last-child,th:last-child{text-align:right}
+dialog{border:0;border-radius:18px;padding:22px;width:min(360px,calc(100% - 40px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}dialog button{width:100%;margin-top:10px}
+#lock{position:fixed;inset:0;z-index:9;background:#000;color:#9aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center}
+#lock b{font-size:54px;color:#dde;font-variant-numeric:tabular-nums;line-height:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="map" aria-label="散步軌跡地圖"></div>
+<div id="status" role="status" hidden><span></span></div>
+<main id="panel">
+  <section id="v-home">
+    <h1>散步記錄</h1>
+    <p class="soft">按開始後，螢幕會保持亮著並持續記錄。鎖定螢幕或切到別的 app 時會中斷。</p>
+    <button class="go start" id="start">開始散步</button>
+    <div id="past" hidden><h2 style="margin-top:22px;font-size:17px">走過的路</h2><ul id="list"></ul></div>
+    <button class="text" id="openset">身高體重設定</button>
+  </section>
+
+  <section id="v-live" hidden>
+    <div class="big"><b id="km">0.00</b><span>公里</span><span class="time" id="time">0:00</span></div>
+    <dl><div><dt id="steplabel">步數</dt><dd id="steps">0</dd></div><div><dt>每公里</dt><dd id="pace">–</dd></div><div><dt>約消耗大卡</dt><dd id="kcal">0</dd></div></dl>
+    <div class="row"><button id="pause">暫停</button><button class="go" id="end">結束</button></div>
+    <div class="row"><button id="pocket">放口袋（鎖住觸控）</button></div>
+  </section>
+
+  <section id="v-back" hidden>
+    <h2>上一趟散步還沒結束</h2>
+    <p id="backinfo"></p>
+    <div class="row"><button id="backend">結束並儲存</button><button class="go" id="backgo">繼續記錄</button></div>
+  </section>
+
+  <section id="v-detail" hidden>
+    <h2 id="d-title"></h2>
+    <div class="big" style="margin-top:10px"><b id="d-km"></b><span>公里</span><span class="time" id="d-time"></span></div>
+    <dl><div><dt id="d-steplabel"></dt><dd id="d-steps"></dd></div><div><dt>每公里</dt><dd id="d-pace"></dd></div><div><dt>約消耗大卡</dt><dd id="d-kcal"></dd></div></dl>
+    <p class="soft" id="d-gap" hidden>虛線是記錄中斷的路段，以直線距離補上，實際里程可能更長。</p>
+    <table id="d-splits" hidden></table>
+    <div class="row"><button id="share">匯出 GPX</button><button id="del">刪除</button></div>
+    <div class="row"><button class="go" id="done">完成</button></div>
+  </section>
+
+  <section id="v-set" hidden>
+    <h2>身高體重設定</h2>
+    <p class="soft">身高用來推算步距，體重用來估算熱量。從下一趟開始套用。</p>
+    <div class="row"><label>身高（公分）<input id="height" type="number" inputmode="decimal" min="100" max="220"></label><label>體重（公斤）<input id="weight" type="number" inputmode="decimal" min="25" max="200"></label></div>
+    <p class="soft" style="margin-top:14px">紀錄只存在這支手機的瀏覽器，清除網站資料就會消失。地圖圖片來自 OpenStreetMap，載入時對方會知道你在看哪一區。</p>
+    <button class="go" id="setdone" style="width:100%">儲存</button>
+  </section>
+</main>
+
+<div id="lock" hidden><b id="l-km"></b><span id="l-sub"></span><p id="l-hint">長按畫面 1.5 秒解鎖</p></div>
+<dialog id="dlg"><h2 id="q"></h2><p id="qs"></p><button class="go" id="yes"></button><button id="no"></button><button class="text" id="alt" style="text-align:center"></button></dialog>
+
+<script src="leaflet/leaflet.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
